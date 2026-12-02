@@ -3,7 +3,7 @@ from datetime import datetime, time, timedelta
 import pandas as pd
 import streamlit as st
 
-st.set_page_config(page_title="山姆收银排岗与替饭 AI 小助手（演示版）", layout="wide")
+st.set_page_config(page_title="收银排岗与替饭 AI 小助手", layout="wide")
 
 
 def parse_hm(val: str) -> time:

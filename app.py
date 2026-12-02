@@ -381,7 +381,7 @@ if "traffic_preset_ver" not in st.session_state:
     st.session_state.traffic_preset_ver = 0
     st.session_state.traffic_preset_name = "常规"
 
-st.title("山姆收银排岗与替饭 AI 小助手（实时联动演示版）")
+st.title("收银排岗与替饭 AI 小助手")
 st.caption("修改左侧任意设定（客流档位/最低保留在岗/单次最多离岗/兼职/高产会籍/机台），右侧排岗表与时段换饭统计立即重算")
 
 with st.sidebar:

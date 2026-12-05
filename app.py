@@ -15,8 +15,21 @@ def parse_hm(val: str) -> time:
 
 
 def parse_shift(shift_str: str):
-    cleaned = str(shift_str).strip().replace("：", ":").replace("—", "-").replace("–", "-")
-    start_s, end_s = [x.strip() for x in cleaned.split("-")]
+    if shift_str is None or pd.isna(shift_str):
+        raise ValueError("存在空班次，请检查表格中是否有空白行或未填班次的人员")
+    cleaned = (
+        str(shift_str)
+        .strip()
+        .replace("：", ":")
+        .replace("—", "-")
+        .replace("–", "-")
+        .replace("~", "-")
+        .replace("至", "-")
+    )
+    parts = [x.strip() for x in cleaned.split("-") if x.strip()]
+    if len(parts) != 2:
+        raise ValueError(f"班次格式无法识别：'{shift_str}'（请填写如 9:00-17:45 的起止时间格式）")
+    start_s, end_s = parts[0], parts[1]
     start_t = parse_hm(start_s)
     end_t = parse_hm(end_s)
     base_date = datetime(2026, 1, 1)

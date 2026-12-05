@@ -421,7 +421,7 @@ col_left, col_right = st.columns([1.1, 1.4])
 with col_left:
     st.subheader("① 当日人员（A-Z）、兼职与高产会籍")
     uploaded_file = st.file_uploader("上传当日班次表（支持 .xlsx / .csv，需含“姓名”、“班次”列）", type=["xlsx", "csv"])
-     if uploaded_file is not None:
+ if uploaded_file is not None:
             if uploaded_file.name.endswith(".csv"):
                 raw_df = pd.read_csv(uploaded_file)
             else:

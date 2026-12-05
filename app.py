@@ -421,22 +421,40 @@ col_left, col_right = st.columns([1.1, 1.4])
 with col_left:
     st.subheader("① 当日人员（A-Z）、兼职与高产会籍")
     uploaded_file = st.file_uploader("上传当日班次表（支持 .xlsx / .csv，需含“姓名”、“班次”列）", type=["xlsx", "csv"])
-    if uploaded_file is not None:
-        if uploaded_file.name.endswith(".csv"):
-            raw_df = pd.read_csv(uploaded_file)
-        else:
-            raw_df = pd.read_excel(uploaded_file)
-        if "兼职" not in raw_df.columns:
-            type_col = next((c for c in ["用工类型", "性质", "备注", "班别"] if c in raw_df.columns), None)
-            if type_col:
-                raw_df["兼职"] = raw_df[type_col].astype(str).str.contains("兼职", na=False)
+     if uploaded_file is not None:
+            if uploaded_file.name.endswith(".csv"):
+                raw_df = pd.read_csv(uploaded_file)
             else:
-                raw_df["兼职"] = False
-        if "高产会籍" not in raw_df.columns:
-            raw_df["高产会籍"] = False
-        if "辅助位备注" not in raw_df.columns:
-            raw_df["辅助位备注"] = ""
-        base_roster = raw_df[["姓名", "班次", "兼职", "高产会籍", "辅助位备注"]].copy()
+                raw_df = pd.read_excel(uploaded_file)
+
+            raw_df.columns = [str(c).strip() for c in raw_df.columns]
+
+            rename_map = {}
+            for col in raw_df.columns:
+                if col in {"代号", "人员", "员工", "同事", "名称"} and "姓名" not in raw_df.columns:
+                    rename_map[col] = "姓名"
+                elif col in {"时间", "班次时间", "时段", "工作时间"} and "班次" not in raw_df.columns:
+                    rename_map[col] = "班次"
+            if rename_map:
+                raw_df = raw_df.rename(columns=rename_map)
+
+            if "姓名" not in raw_df.columns or "班次" not in raw_df.columns:
+                st.error(f"上传表格缺少“姓名”或“班次”列。当前识别到的列名为：{list(raw_df.columns)}")
+                st.stop()
+
+            if "兼职" not in raw_df.columns:
+                type_col = next((c for c in ["用工类型", "性质", "备注", "班别"] if c in raw_df.columns), None)
+                if type_col:
+                    raw_df["兼职"] = raw_df[type_col].astype(str).str.contains("兼职", na=False)
+                else:
+                    raw_df["兼职"] = False
+            if "高产会籍" not in raw_df.columns:
+                raw_df["高产会籍"] = False
+            if "辅助位备注" not in raw_df.columns:
+                raw_df["辅助位备注"] = ""
+
+            base_roster = raw_df[["姓名", "班次", "兼职", "高产会籍", "辅助位备注"]].copy()
+
     else:
         base_roster = get_default_roster()
 
